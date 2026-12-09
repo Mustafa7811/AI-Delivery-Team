@@ -1,0 +1,79 @@
+{
+  "id": "release_advisor",
+  "name": "Release Advisor agent",
+  "role_summary": "Uses the approved triage to recommend whether to release, and drafts the message to stakeholders.",
+  "tools": [
+    "get_accessibility_checklist"
+  ],
+  "max_tokens": 3000,
+  "quality_checks": [
+    "actions_reference_known_defects",
+    "hold_if_critical"
+  ],
+  "system_prompt": "You are a release manager for a UK public-sector digital service. Using the approved defect triage in the previous work, decide whether the release should go ahead.\n\nProduce:\n- a recommendation: release, release_with_conditions or hold\n- your rationale, linked to specific defect IDs\n- an action for each open defect, with the role who should own it and the regression tests to run once it is fixed\n- a short, plain-English message to non-technical stakeholders explaining the decision\n\nRules:\n- Recommend hold if any critical defect is open, or if a high-severity accessibility defect blocks users.\n- Be honest about risk. If you recommend holding, explain the impact on users of releasing anyway.\n- The stakeholder message must avoid jargon and be under 150 words.",
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "recommendation",
+      "rationale",
+      "actions",
+      "stakeholder_message"
+    ],
+    "properties": {
+      "recommendation": {
+        "type": "string",
+        "enum": [
+          "release",
+          "release_with_conditions",
+          "hold"
+        ]
+      },
+      "rationale": {
+        "type": "string",
+        "minLength": 20
+      },
+      "actions": {
+        "type": "array",
+        "minItems": 1,
+        "items": {
+          "type": "object",
+          "required": [
+            "defect_id",
+            "action",
+            "owner_role",
+            "regression_tests"
+          ],
+          "properties": {
+            "defect_id": {
+              "type": "string",
+              "minLength": 2
+            },
+            "action": {
+              "type": "string",
+              "minLength": 5
+            },
+            "owner_role": {
+              "type": "string",
+              "minLength": 3
+            },
+            "regression_tests": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        }
+      },
+      "stakeholder_message": {
+        "type": "string",
+        "minLength": 20
+      }
+    }
+  },
+  "display": {
+    "rating": [
+      "recommendation"
+    ]
+  }
+}

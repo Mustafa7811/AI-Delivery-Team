@@ -1,0 +1,19 @@
+# Secrets
+.env
+
+# Local data
+instance/
+*.db
+
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Mock evaluation runs (real results are kept as evidence)
+evals/results/*-mock.md
+
+# OS
+.DS_Store

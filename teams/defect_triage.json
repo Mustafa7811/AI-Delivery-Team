@@ -1,0 +1,13 @@
+{
+  "id": "defect_triage",
+  "order": 2,
+  "name": "Defect triage team",
+  "description": "A defect triage agent and a release advisor turn raw bug reports into prioritised defects, a release recommendation and a message for stakeholders. Built on the same engine with no code changes.",
+  "input_label": "Paste the bug reports",
+  "input_hint": "Paste bug reports as they were raised, one per line or paragraph. They can be messy.",
+  "example_input": "1. On the 'Find your address' page, pressing Enter in the postcode box does nothing. You have to click the button.\n2. Screen reader (NVDA) does not read out the error message when the postcode is wrong. User doesn't know what went wrong.\n3. Reference number on the confirmation page is sometimes blank. Happened twice in 20 tries on Chrome.\n4. Typo on the start page: 'colection'.\n5. Postcode with a lower case letter and no space, like sw1a1aa, is rejected.\n6. Confirmation page reference number missing again, this time on Safari on iPhone.\n7. The 'Back' link on the check your answers page goes to the start page instead of the previous page.",
+  "stages": [
+    "defect_triage",
+    "release_advisor"
+  ]
+}

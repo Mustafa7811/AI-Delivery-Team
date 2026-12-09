@@ -1,0 +1,71 @@
+{# Generic renderer: shows any agent's JSON output as readable HTML.
+   Because it is generic, a new agent needs no new template. #}
+
+{% macro label(key) -%}
+  {%- if key == 'id' -%}ID{%- else -%}{{ (key | replace('_', ' ') | capitalize) | replace(' id', ' ID') }}{%- endif -%}
+{%- endmacro %}
+
+{% macro rating(value) -%}
+  <strong class="tag tag--{{ value }}">{{ value | replace('_', ' ') | capitalize }}</strong>
+{%- endmacro %}
+
+{% macro render_value(key, value, display) -%}
+  {% if key in display.get('mermaid', []) %}
+    <div class="diagram">
+      <pre class="mermaid">{{ value }}</pre>
+    </div>
+    <details class="details">
+      <summary>Show diagram code</summary>
+      <pre class="code">{{ value }}</pre>
+    </details>
+  {% elif key in display.get('code', []) %}
+    <pre class="code">{{ value }}</pre>
+  {% elif key in display.get('rating', []) %}
+    {{ rating(value) }}
+  {% elif value is mapping %}
+    <dl class="summary-list">
+      {% for sub_key, sub_value in value.items() %}
+        <div class="summary-list__row">
+          <dt>{{ label(sub_key) }}</dt>
+          <dd>{{ render_value(sub_key, sub_value, display) }}</dd>
+        </div>
+      {% endfor %}
+    </dl>
+  {% elif value is string or value is number %}
+    {{ value }}
+  {% elif value is sequence %}
+    {% if value | length == 0 %}
+      <p class="hint">None.</p>
+    {% elif value[0] is mapping %}
+      {% for item in value %}
+        <div class="card">{{ render_value(key ~ '_item', item, display) }}</div>
+      {% endfor %}
+    {% else %}
+      <ul class="list">{% for item in value %}<li>{{ item }}</li>{% endfor %}</ul>
+    {% endif %}
+  {% else %}
+    {{ value }}
+  {% endif %}
+{%- endmacro %}
+
+{% macro render_output(agent, output) -%}
+  {% set display = agent.get('display', {}) %}
+  {% for key in agent.output_schema.properties %}
+    {% if key in output %}
+      <h4 class="heading-s">{{ label(key) }}</h4>
+      {{ render_value(key, output[key], display) }}
+    {% endif %}
+  {% endfor %}
+{%- endmacro %}
+
+{% macro quality_list(checks) -%}
+  {% if checks %}
+    <ul class="checks">
+      {% for check in checks %}
+        <li class="checks__item checks__item--{{ 'pass' if check.passed else 'warn' }}">
+          <strong>{{ 'Passed' if check.passed else 'Warning' }}:</strong> {{ check.message }}
+        </li>
+      {% endfor %}
+    </ul>
+  {% endif %}
+{%- endmacro %}

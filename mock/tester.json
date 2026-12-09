@@ -1,0 +1,22 @@
+{
+  "note": "Pre-written example used in mock mode only.",
+  "turns": [
+    {"tool": "get_accessibility_checklist", "input": {}},
+    {"submit": {
+      "test_cases": [
+        {"id": "TC-01", "story_id": "US-01", "title": "Find address with a valid postcode", "type": "functional", "steps": ["Open the service", "Enter SW1A 1AA", "Select Find address"], "expected_result": "A list of addresses for SW1A 1AA is shown."},
+        {"id": "TC-02", "story_id": "US-01", "title": "Postcode in lower case without a space is accepted", "type": "negative", "steps": ["Enter sw1a1aa", "Select Find address"], "expected_result": "The postcode is accepted and addresses are shown."},
+        {"id": "TC-03", "story_id": "US-01", "title": "Invalid postcode shows an error", "type": "negative", "steps": ["Enter ABC", "Select Find address"], "expected_result": "An error summary says 'Enter a real postcode' and links to the postcode field."},
+        {"id": "TC-04", "story_id": "US-02", "title": "Continue without choosing a bin type", "type": "negative", "steps": ["Reach the bin type page", "Select Continue without choosing"], "expected_result": "An error says 'Select which bin was missed' and the page title starts with 'Error:'."},
+        {"id": "TC-05", "story_id": "US-02", "title": "Bin type options can be chosen with a keyboard only", "type": "accessibility", "steps": ["Use Tab to reach the bin type options", "Use the arrow keys to choose an option", "Press Enter on Continue"], "expected_result": "The choice is saved and focus is always visible."},
+        {"id": "TC-06", "story_id": "US-03", "title": "Change link returns to Check your answers", "type": "functional", "steps": ["Reach Check your answers", "Select Change next to bin type", "Choose a different bin", "Select Continue"], "expected_result": "Check your answers shows the new bin type."},
+        {"id": "TC-07", "story_id": "US-04", "title": "Reference number is shown on confirmation", "type": "functional", "steps": ["Complete the journey", "Submit the report"], "expected_result": "The confirmation page shows a unique reference number."},
+        {"id": "TC-08", "story_id": "US-04", "title": "Error messages are announced by a screen reader", "type": "accessibility", "steps": ["Turn on NVDA", "Submit the postcode page with no postcode"], "expected_result": "NVDA reads the error summary when the page loads."},
+        {"id": "TC-09", "story_id": "US-05", "title": "Dashboard is only available to council staff", "type": "security", "steps": ["Open the dashboard URL without signing in"], "expected_result": "Access is refused and no report data is shown."},
+        {"id": "TC-10", "story_id": "US-05", "title": "Streets with 3 or more reports are highlighted", "type": "functional", "steps": ["Create 3 reports for one street within 4 weeks", "Open the dashboard"], "expected_result": "That street is highlighted, using text as well as colour."}
+      ],
+      "gherkin": "Feature: Report a missed bin collection\n\n  Scenario: Resident finds their address\n    Given I am on the postcode page\n    When I enter \"sw1a1aa\" and select \"Find address\"\n    Then I see a list of addresses for SW1A 1AA\n\n  Scenario: Resident does not choose a bin type\n    Given I am on the bin type page\n    When I select \"Continue\" without choosing a bin\n    Then I see the error \"Select which bin was missed\"\n\n  Scenario: Resident gets a reference number\n    Given I have answered every question\n    When I submit my report\n    Then I see a confirmation page with a reference number",
+      "coverage_notes": "All 5 stories are covered by at least one test. Not covered yet: the email confirmation in US-04 (needs a test email service), behaviour on mobile devices and load testing on collection days. The stories do not say how the contact centre logs phone reports, so there are no tests for that route."
+    }}
+  ]
+}

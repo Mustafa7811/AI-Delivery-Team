@@ -1,0 +1,19 @@
+{
+  "source": "GOV.UK Service Standard (14 points), summarised in plain English for this prototype. Full text: https://www.gov.uk/service-manual/service-standard",
+  "points": [
+    {"number": 1, "title": "Understand users and their needs", "summary": "Research who will use the service and what they are trying to do, including people who find it hard to use digital services."},
+    {"number": 2, "title": "Solve a whole problem for users", "summary": "Design around the user's whole task, not just one organisation's part of it, and work with other teams where the journey crosses boundaries."},
+    {"number": 3, "title": "Provide a joined up experience across all channels", "summary": "Online, phone, paper and face-to-face routes should work together, and staff should have what they need to support users."},
+    {"number": 4, "title": "Make the service simple to use", "summary": "Users should succeed first time with as little help as possible. Use plain English and test the design with real users."},
+    {"number": 5, "title": "Make sure everyone can use the service", "summary": "Meet accessibility standards (WCAG 2.2 AA), support assisted digital users and avoid excluding anyone."},
+    {"number": 6, "title": "Have a multidisciplinary team", "summary": "Have the right mix of skills, such as product, delivery, research, design, development and testing, for the phase of work."},
+    {"number": 7, "title": "Use agile ways of working", "summary": "Work in small, iterative steps, inspect and adapt, and involve users and stakeholders throughout."},
+    {"number": 8, "title": "Iterate and improve frequently", "summary": "Keep improving the service based on user research and performance data, and be able to release changes often."},
+    {"number": 9, "title": "Create a secure service which protects users' privacy", "summary": "Identify threats and fraud risks, protect personal data, and follow data protection law."},
+    {"number": 10, "title": "Define what success looks like and publish performance data", "summary": "Decide on measures such as completion rate, user satisfaction and cost per transaction, and use them to improve."},
+    {"number": 11, "title": "Choose the right tools and technology", "summary": "Pick technology that meets user needs, can change easily and avoids being locked in to one supplier."},
+    {"number": 12, "title": "Make new source code open", "summary": "Publish code openly by default, unless there is a good reason, such as security, not to."},
+    {"number": 13, "title": "Use and contribute to open standards, common components and patterns", "summary": "Reuse common components and design patterns, such as those in the GOV.UK Design System, and share improvements back."},
+    {"number": 14, "title": "Operate a reliable service", "summary": "Keep the service available, monitored and tested, and know what to do when it fails."}
+  ]
+}

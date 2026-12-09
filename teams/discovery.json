@@ -1,0 +1,14 @@
+{
+  "id": "discovery",
+  "order": 1,
+  "name": "Discovery team",
+  "description": "A business analyst, a test analyst and a reviewer turn a service idea into a discovery pack: user needs, user stories, test cases and a mock service assessment.",
+  "input_label": "Describe the service idea",
+  "input_hint": "Say what the service is for, who will use it and anything you already know. A short paragraph is enough.",
+  "example_input": "A local council wants an online service so residents can report a missed bin collection. Residents should be able to find their address, say which bin was missed and get a reference number. Some residents are elderly or use screen readers, and some will still phone the contact centre. The council wants to cut phone calls and spot streets where collections are missed often.",
+  "stages": [
+    "analyst",
+    "tester",
+    "reviewer"
+  ]
+}

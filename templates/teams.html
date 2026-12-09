@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Teams and agents{% endblock %}
+{% block content %}
+<h1 class="heading-xl">Teams and agents</h1>
+<p class="lead">
+  Every agent and team is defined in a JSON file. To give the engine a new job,
+  you add new files. No Python code changes are needed.
+</p>
+
+{% for team in teams.values() %}
+  <section class="stage">
+    <h2 class="heading-l">{{ team.name }}</h2>
+    <p>{{ team.description }}</p>
+    <p class="hint">Defined in <code>teams/{{ team.id }}.json</code></p>
+    <ol class="list list--number">
+      {% for agent_id in team.stages %}
+        {% set agent = agents[agent_id] %}
+        <li>
+          <strong>{{ agent.name }}</strong> (<code>agents/{{ agent.id }}.json</code>)
+          <p>{{ agent.role_summary }}</p>
+          <dl class="summary-list">
+            <div class="summary-list__row">
+              <dt>Tools it may use</dt>
+              <dd>{{ agent.tools | join(', ') if agent.tools else 'None' }}</dd>
+            </div>
+            <div class="summary-list__row">
+              <dt>Output it must return</dt>
+              <dd>{{ agent.output_schema.properties.keys() | map('replace', '_', ' ') | join(', ') }}</dd>
+            </div>
+            <div class="summary-list__row">
+              <dt>Automatic quality checks</dt>
+              <dd>{{ agent.quality_checks | map('replace', '_', ' ') | join(', ') if agent.quality_checks else 'None' }}</dd>
+            </div>
+          </dl>
+        </li>
+      {% endfor %}
+    </ol>
+  </section>
+{% endfor %}
+
+<h2 class="heading-l">Safeguards in every team</h2>
+<ul class="list">
+  <li><strong>Human approval:</strong> no agent's work is passed on until a person approves it.</li>
+  <li><strong>Structured output:</strong> agents must return JSON that matches a schema, and invalid work is sent back to them automatically.</li>
+  <li><strong>Least privilege:</strong> each agent can only use the read-only tools listed for it.</li>
+  <li><strong>Prompt injection defence:</strong> user text is wrapped and treated as data, and suspicious instructions are flagged.</li>
+  <li><strong>Audit log:</strong> every agent action and human decision is recorded.</li>
+</ul>
+{% endblock %}

@@ -1,0 +1,18 @@
+{
+  "note": "Pre-written example used in mock mode only.",
+  "turns": [
+    {"submit": {
+      "recommendation": "hold",
+      "rationale": "DEF-01 is critical: some residents get no reference number, so they cannot follow up their report. DEF-02 blocks screen reader users. Releasing now would leave some users unable to complete or track a report, and would likely increase phone calls, which is the opposite of what the council wants.",
+      "actions": [
+        {"defect_id": "DEF-01", "action": "Find out why the reference number is sometimes blank and fix it before release.", "owner_role": "Developer", "regression_tests": ["TC-07 reference number shown on confirmation", "Submit 50 reports across Chrome, Safari and Edge and check every reference is unique"]},
+        {"defect_id": "DEF-02", "action": "Link the error summary to the field and move focus to it when the page loads.", "owner_role": "Developer", "regression_tests": ["TC-08 errors announced by screen reader", "TC-03 invalid postcode shows an error"]},
+        {"defect_id": "DEF-03", "action": "Point the Back link to the previous page.", "owner_role": "Developer", "regression_tests": ["Back link on every page returns to the previous page"]},
+        {"defect_id": "DEF-04", "action": "Normalise postcodes by removing spaces and converting to upper case before validating.", "owner_role": "Developer", "regression_tests": ["TC-02 lower case postcode accepted"]},
+        {"defect_id": "DEF-05", "action": "Make the postcode search a form so that Enter submits it.", "owner_role": "Developer", "regression_tests": ["TC-05 keyboard-only journey"]},
+        {"defect_id": "DEF-06", "action": "Correct the spelling.", "owner_role": "Content designer", "regression_tests": ["Content check of the start page"]}
+      ],
+      "stakeholder_message": "We recommend holding this release. In testing, some residents did not get a reference number after reporting a missed bin, and people using screen readers were not told when they made a mistake. Releasing now would leave some residents unable to track their report, which could increase phone calls. Both problems are being fixed and retested. We expect to be ready to release once those tests pass."
+    }}
+  ]
+}

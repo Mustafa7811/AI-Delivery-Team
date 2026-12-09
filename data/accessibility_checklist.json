@@ -1,0 +1,19 @@
+{
+  "source": "Key WCAG 2.2 level AA checks, summarised in plain English for this prototype. Full standard: https://www.w3.org/TR/WCAG22/",
+  "checks": [
+    {"id": "A11Y-01", "check": "Every image and icon that carries meaning has a text alternative."},
+    {"id": "A11Y-02", "check": "Text has a contrast ratio of at least 4.5:1 against its background (3:1 for large text)."},
+    {"id": "A11Y-03", "check": "Everything can be used with a keyboard alone, with no keyboard traps."},
+    {"id": "A11Y-04", "check": "Keyboard focus is clearly visible and is not hidden behind other content (WCAG 2.2)."},
+    {"id": "A11Y-05", "check": "Every form field has a visible label and clear hint text where needed."},
+    {"id": "A11Y-06", "check": "Errors are described in text, linked from an error summary, and explain how to fix them."},
+    {"id": "A11Y-07", "check": "Colour is never the only way information is shown."},
+    {"id": "A11Y-08", "check": "Pages still work when zoomed to 400% or viewed at 320 pixels wide."},
+    {"id": "A11Y-09", "check": "Click and tap targets are at least 24 by 24 pixels (WCAG 2.2)."},
+    {"id": "A11Y-10", "check": "Signing in does not rely on memory tests or puzzles (WCAG 2.2)."},
+    {"id": "A11Y-11", "check": "Users are not asked to enter the same information twice in one journey (WCAG 2.2)."},
+    {"id": "A11Y-12", "check": "Help and contact options appear in the same place on every page (WCAG 2.2)."},
+    {"id": "A11Y-13", "check": "Any time limits can be turned off, adjusted or extended."},
+    {"id": "A11Y-14", "check": "Pages have descriptive titles and headings in a logical order."}
+  ]
+}

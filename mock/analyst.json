@@ -1,0 +1,49 @@
+{
+  "note": "Pre-written example used in mock mode only. Matches the example brief in teams/discovery.json.",
+  "turns": [
+    {"tool": "lookup_service_standard", "input": {"point_numbers": [1, 2, 5]}},
+    {"submit": {
+      "summary": "An online service for residents to report a missed bin collection to their council. It lets residents find their address, choose which bin was missed and get a reference number, while still supporting people who prefer to phone.",
+      "user_needs": [
+        "As a resident, I need to tell the council my bin was missed so that it is collected before it overflows.",
+        "As a resident, I need proof that I reported it so that I can follow it up if nothing happens.",
+        "As a resident who uses a screen reader, I need the service to work with my assistive technology so that I can report a problem without help.",
+        "As a waste services manager, I need to see where collections are missed often so that I can fix the cause."
+      ],
+      "user_stories": [
+        {"id": "US-01", "as_a": "resident", "i_want": "to find my address using my postcode", "so_that": "the council knows exactly where the bin was missed", "acceptance_criteria": [
+          "Given I enter a valid postcode, when I select Find address, then I see a list of addresses for that postcode",
+          "Given I enter a postcode in lower case or without a space, when I search, then it is still accepted",
+          "Given my address is not listed, when I select My address is not listed, then I can enter it manually"
+        ]},
+        {"id": "US-02", "as_a": "resident", "i_want": "to say which bin was missed", "so_that": "the right collection crew is sent", "acceptance_criteria": [
+          "Given I am on the bin type page, when I choose a bin type and continue, then my choice is saved",
+          "Given I do not choose a bin type, when I continue, then I see an error message telling me to choose one"
+        ]},
+        {"id": "US-03", "as_a": "resident", "i_want": "to check my answers before I submit", "so_that": "I can correct any mistakes", "acceptance_criteria": [
+          "Given I have answered all questions, when I reach Check your answers, then I see every answer with a Change link",
+          "Given I select a Change link, when I update my answer, then I return to Check your answers"
+        ]},
+        {"id": "US-04", "as_a": "resident", "i_want": "to get a reference number when I submit", "so_that": "I can follow up my report", "acceptance_criteria": [
+          "Given I submit my report, when it is saved, then I see a confirmation page with a unique reference number",
+          "Given I gave an email address, when my report is saved, then I receive an email with the reference number"
+        ]},
+        {"id": "US-05", "as_a": "waste services manager", "i_want": "to see missed collections by street", "so_that": "I can spot repeated problems", "acceptance_criteria": [
+          "Given reports have been made, when I open the dashboard, then I see the number of reports per street for the last 4 weeks",
+          "Given a street has 3 or more reports in 4 weeks, when I view the dashboard, then it is highlighted"
+        ]}
+      ],
+      "assumptions": [
+        "The council already has an address lookup it can reuse.",
+        "Collection crews can receive reports from the existing back-office system.",
+        "Residents may report a missed bin up to 2 working days after the collection day."
+      ],
+      "questions_for_research": [
+        "How do residents find out their bin was missed, and how long do they wait before reporting it?",
+        "What do contact centre staff need to log a report for someone who phones?",
+        "How many reports turn out to be bins that were not put out on time?"
+      ],
+      "journey_diagram": "flowchart TD\n  A[\"Start page\"] --> B[\"Enter postcode\"]\n  B --> C{\"Address listed?\"}\n  C -->|Yes| D[\"Choose address\"]\n  C -->|No| E[\"Enter address manually\"]\n  D --> F[\"Choose bin type\"]\n  E --> F\n  F --> G[\"Check your answers\"]\n  G --> H[\"Confirmation with reference number\"]\n  H --> I[\"Email confirmation\"]"
+    }}
+  ]
+}

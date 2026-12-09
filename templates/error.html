@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Page not found' if code == 404 else 'There is a problem' }}{% endblock %}
+{% block content %}
+<h1 class="heading-l">{{ 'Page not found' if code == 404 else 'There is a problem' }}</h1>
+<p>{{ message }}</p>
+<p><a href="{{ url_for('index') }}">Go to the home page</a></p>
+{% endblock %}

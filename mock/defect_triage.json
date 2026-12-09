@@ -1,0 +1,21 @@
+{
+  "note": "Pre-written example used in mock mode only. Matches the example input in teams/defect_triage.json.",
+  "turns": [
+    {"submit": {
+      "summary": "Seven reports describe six distinct defects. One is critical (reference numbers sometimes missing), one is a high-severity accessibility failure, and the rest are medium or low.",
+      "defects": [
+        {"id": "DEF-01", "title": "Reference number sometimes blank on confirmation page", "severity": "critical", "priority": "P1", "area": "Confirmation page", "reasoning": "Users cannot follow up their report without a reference number. Seen on Chrome and Safari, so it is not browser-specific."},
+        {"id": "DEF-02", "title": "Screen reader does not announce postcode error", "severity": "high", "priority": "P1", "area": "Find your address", "reasoning": "Screen reader users are not told what went wrong, which blocks them from completing the journey."},
+        {"id": "DEF-03", "title": "Back link on Check your answers goes to the start page", "severity": "medium", "priority": "P2", "area": "Check your answers", "reasoning": "Users lose their place and may have to re-enter answers, but they can still complete the journey."},
+        {"id": "DEF-04", "title": "Postcode in lower case without a space is rejected", "severity": "medium", "priority": "P2", "area": "Find your address", "reasoning": "Valid postcodes are rejected, which will cause failed attempts. Users can work around it by retyping."},
+        {"id": "DEF-05", "title": "Enter key does not submit the postcode search", "severity": "medium", "priority": "P3", "area": "Find your address", "reasoning": "Keyboard users expect Enter to submit. They can still Tab to the button, so there is a workaround."},
+        {"id": "DEF-06", "title": "Spelling mistake 'colection' on the start page", "severity": "low", "priority": "P4", "area": "Start page", "reasoning": "Cosmetic, but it affects trust on the first page users see."}
+      ],
+      "duplicates": ["Report 6 (reference number missing on Safari) duplicates DEF-01."],
+      "information_needed": [
+        "For DEF-01: does the report still save when the reference number is blank?",
+        "For DEF-02: which NVDA and browser versions were used?"
+      ]
+    }}
+  ]
+}

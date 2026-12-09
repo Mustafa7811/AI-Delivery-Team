@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Error: ' if errors }}New {{ team.name | lower }} run{% endblock %}
+{% block content %}
+<a href="{{ url_for('index') }}" class="back-link">Back</a>
+
+{% if errors %}
+  <div class="error-summary" role="alert" aria-labelledby="error-title" tabindex="-1" data-focus>
+    <h2 class="error-summary__title" id="error-title">There is a problem</h2>
+    <ul>{% for error in errors %}<li><a href="#brief">{{ error }}</a></li>{% endfor %}</ul>
+  </div>
+{% endif %}
+
+<span class="caption">{{ team.name }}</span>
+<h1 class="heading-l">Start a new run</h1>
+
+<p>Your work will go through these agents, in order. You will review each one's work before the next starts.</p>
+<ol class="list list--number">
+  {% for agent in agents %}
+    <li><strong>{{ agent.name }}:</strong> {{ agent.role_summary }}</li>
+  {% endfor %}
+</ol>
+
+<form method="post" action="{{ url_for('create_run') }}" class="form" data-working-message="The first agent is working. This can take up to a minute.">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="team_id" value="{{ team.id }}">
+
+  <div class="form-group">
+    <label class="label" for="title">Title</label>
+    <p class="hint" id="title-hint">A short name so you can find this run later.</p>
+    <input class="input" id="title" name="title" type="text" maxlength="120" value="{{ title }}" aria-describedby="title-hint" required>
+  </div>
+
+  <div class="form-group">
+    <label class="label" for="brief">{{ team.input_label }}</label>
+    <p class="hint" id="brief-hint">{{ team.input_hint }} Do not include personal or confidential information. Up to {{ max_chars }} characters.</p>
+    <textarea class="textarea" id="brief" name="brief" rows="10" maxlength="{{ max_chars }}" aria-describedby="brief-hint" required>{{ brief }}</textarea>
+  </div>
+
+  <button type="submit" class="button">Start run</button>
+  <p class="working" role="status" aria-live="polite"></p>
+</form>
+{% endblock %}

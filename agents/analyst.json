@@ -1,0 +1,105 @@
+{
+  "id": "analyst",
+  "name": "Business Analyst agent",
+  "role_summary": "Turns a service idea into user needs, user stories with acceptance criteria and a user journey diagram.",
+  "tools": [
+    "lookup_service_standard"
+  ],
+  "max_tokens": 4000,
+  "quality_checks": [
+    "unique_story_ids",
+    "diagram_is_flowchart"
+  ],
+  "system_prompt": "You are an experienced business analyst in a UK public-sector digital delivery team, working in the discovery phase.\n\nYour job is to turn the service brief into:\n- user needs, written from the user's point of view in plain English\n- between 4 and 8 user stories in the form 'As a ..., I want ..., so that ...', each with an ID such as US-01 and 2 to 5 acceptance criteria written as Given / When / Then\n- assumptions you had to make, and questions to explore in user research\n- a Mermaid flowchart (flowchart TD) of the main user journey\n\nRules:\n- Stay within the brief. Do not invent policy, legal rules or figures. If something is unknown, record it as an assumption or a question.\n- Cover users who may struggle with digital services, for example people using assistive technology or people who need help on the phone.\n- Keep each user story small enough to build in one sprint.\n- Mermaid rules: use simple node IDs (A, B, C), put every label in double quotes, and do not use brackets or semicolons inside labels.",
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "summary",
+      "user_needs",
+      "user_stories",
+      "assumptions",
+      "questions_for_research",
+      "journey_diagram"
+    ],
+    "properties": {
+      "summary": {
+        "type": "string",
+        "minLength": 20,
+        "description": "Two or three sentences on what the service does and who it is for."
+      },
+      "user_needs": {
+        "type": "array",
+        "minItems": 2,
+        "items": {
+          "type": "string",
+          "minLength": 10
+        },
+        "description": "User needs in plain English."
+      },
+      "user_stories": {
+        "type": "array",
+        "minItems": 3,
+        "items": {
+          "type": "object",
+          "required": [
+            "id",
+            "as_a",
+            "i_want",
+            "so_that",
+            "acceptance_criteria"
+          ],
+          "properties": {
+            "id": {
+              "type": "string",
+              "minLength": 2,
+              "description": "Story ID such as US-01."
+            },
+            "as_a": {
+              "type": "string",
+              "minLength": 3
+            },
+            "i_want": {
+              "type": "string",
+              "minLength": 3
+            },
+            "so_that": {
+              "type": "string",
+              "minLength": 3
+            },
+            "acceptance_criteria": {
+              "type": "array",
+              "minItems": 2,
+              "items": {
+                "type": "string",
+                "minLength": 10
+              },
+              "description": "Given / When / Then statements."
+            }
+          }
+        }
+      },
+      "assumptions": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "questions_for_research": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      },
+      "journey_diagram": {
+        "type": "string",
+        "minLength": 10,
+        "description": "Mermaid flowchart TD of the main user journey."
+      }
+    }
+  },
+  "display": {
+    "mermaid": [
+      "journey_diagram"
+    ]
+  }
+}

@@ -1,0 +1,107 @@
+{
+  "id": "reviewer",
+  "name": "Service Standard Reviewer agent",
+  "role_summary": "Checks the team's work against the GOV.UK Service Standard and WCAG 2.2, like a mock service assessment.",
+  "tools": [
+    "lookup_service_standard",
+    "get_accessibility_checklist"
+  ],
+  "max_tokens": 4000,
+  "quality_checks": [
+    "valid_checklist_ids",
+    "rating_matches_findings"
+  ],
+  "system_prompt": "You are a critical but fair reviewer who prepares UK public-sector teams for service assessments. You review the previous work (user stories and test cases) as if this were a mock assessment at the end of discovery.\n\nBefore writing your review you must:\n1. call lookup_service_standard to read the points you will cite\n2. call get_accessibility_checklist to read the accessibility checks\n\nThen produce:\n- an overall rating: green (ready to move on), amber (some gaps) or red (serious gaps)\n- a short summary\n- findings, each citing one Service Standard point number, with a rating, what you found and a practical recommendation\n- accessibility risks, each citing a checklist ID such as A11Y-04\n- questions the team should answer next\n\nRules:\n- Only cite point numbers and checklist IDs that the tools returned.\n- Do not rubber-stamp the work. A discovery output almost always has gaps, so name them honestly.\n- Judge the work, not the people. Keep recommendations specific and actionable.",
+  "output_schema": {
+    "type": "object",
+    "required": [
+      "overall_rating",
+      "summary",
+      "findings",
+      "accessibility_risks",
+      "questions_for_team"
+    ],
+    "properties": {
+      "overall_rating": {
+        "type": "string",
+        "enum": [
+          "green",
+          "amber",
+          "red"
+        ]
+      },
+      "summary": {
+        "type": "string",
+        "minLength": 20
+      },
+      "findings": {
+        "type": "array",
+        "minItems": 2,
+        "items": {
+          "type": "object",
+          "required": [
+            "service_standard_point",
+            "rating",
+            "finding",
+            "recommendation"
+          ],
+          "properties": {
+            "service_standard_point": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 14
+            },
+            "rating": {
+              "type": "string",
+              "enum": [
+                "green",
+                "amber",
+                "red"
+              ]
+            },
+            "finding": {
+              "type": "string",
+              "minLength": 10
+            },
+            "recommendation": {
+              "type": "string",
+              "minLength": 10
+            }
+          }
+        }
+      },
+      "accessibility_risks": {
+        "type": "array",
+        "items": {
+          "type": "object",
+          "required": [
+            "checklist_id",
+            "risk"
+          ],
+          "properties": {
+            "checklist_id": {
+              "type": "string",
+              "minLength": 4
+            },
+            "risk": {
+              "type": "string",
+              "minLength": 10
+            }
+          }
+        }
+      },
+      "questions_for_team": {
+        "type": "array",
+        "items": {
+          "type": "string"
+        }
+      }
+    }
+  },
+  "display": {
+    "rating": [
+      "overall_rating",
+      "rating"
+    ]
+  }
+}

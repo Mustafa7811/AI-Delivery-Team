@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% from "macros.html" import render_output, quality_list %}
+{% block title %}{{ run.title }}{% endblock %}
+{% block content %}
+<a href="{{ url_for('index') }}" class="back-link">Back to runs</a>
+
+<span class="caption">{{ team.name }}</span>
+<h1 class="heading-l">{{ run.title }}</h1>
+<p><strong class="tag tag--{{ run.status }}">{{ status_labels.get(run.status, run.status) }}</strong></p>
+
+{% for warning in run.warnings %}
+  <div class="warning-text" role="note">
+    <span class="warning-text__icon" aria-hidden="true">!</span>
+    <strong><span class="visually-hidden">Warning: </span>{{ warning }}</strong>
+  </div>
+{% endfor %}
+
+<details class="details">
+  <summary>Show the brief</summary>
+  <p class="pre-wrap">{{ run.brief }}</p>
+</details>
+
+<h2 class="heading-m">Progress</h2>
+<ol class="steps">
+  {% for stage in stages %}
+    <li class="steps__item steps__item--{{ stage.status }}{% if stage.index == run.current_stage and run.status not in ('completed',) %} steps__item--current{% endif %}">
+      <span class="steps__name">{{ loop.index }}. {{ stage.agent.name }}</span>
+      <span class="steps__status">{{ status_labels.get(stage.status, 'Not started') }}</span>
+    </li>
+  {% endfor %}
+</ol>
+
+{% for stage in stages if stage.latest %}
+  {% set output = stage.latest %}
+  <section class="stage" aria-labelledby="stage-{{ stage.index }}">
+    <h2 class="heading-l" id="stage-{{ stage.index }}">Stage {{ stage.index + 1 }}: {{ stage.agent.name }}</h2>
+    <p class="hint">
+      Attempt {{ output.attempt }} of {{ max_attempts }}.
+      Status: {{ status_labels.get(output.status, output.status) }}.
+      {% if output.edited %}Edited by the human reviewer.{% endif %}
+      {% if output.tool_calls %}Tools used: {{ output.tool_calls | map(attribute='tool') | join(', ') }}.{% endif %}
+    </p>
+
+    {% if output.status == 'failed' %}
+      <div class="error-summary" role="alert">
+        <h3 class="error-summary__title">The agent could not finish</h3>
+        <p>{{ output.error }}</p>
+      </div>
+    {% else %}
+      {% if output.quality %}
+        <h3 class="heading-s">Automatic quality checks</h3>
+        {{ quality_list(output.quality) }}
+      {% endif %}
+      <div class="output">
+        {{ render_output(stage.agent, output.output) }}
+      </div>
+    {% endif %}
+
+    {% if stage.earlier %}
+      <details class="details">
+        <summary>Earlier attempts ({{ stage.earlier | length }})</summary>
+        {% for old in stage.earlier %}
+          <div class="card">
+            <p><strong>Attempt {{ old.attempt }}: {{ status_labels.get(old.status, old.status) }}</strong></p>
+            {% if old.feedback %}<p><strong>Your feedback:</strong> {{ old.feedback }}</p>{% endif %}
+            {% if old.error %}<p><strong>Error:</strong> {{ old.error }}</p>{% endif %}
+          </div>
+        {% endfor %}
+      </details>
+    {% endif %}
+  </section>
+{% endfor %}
+
+{% set current = stages[run.current_stage] %}
+
+{% if run.status == 'awaiting_review' %}
+  <section class="review" id="review" aria-labelledby="review-title">
+    <h2 class="heading-l" id="review-title">Your review: {{ current.agent.name }}</h2>
+    <p>Check the work above. Nothing moves to the next agent until you approve it.</p>
+
+    <form method="post" action="{{ url_for('approve_run', run_id=run.id) }}" class="form" data-working-message="Approved. The next agent is working. This can take up to a minute.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="button">Approve and continue</button>
+      <p class="working" role="status" aria-live="polite"></p>
+    </form>
+
+    <details class="details">
+      <summary>Edit the work before approving</summary>
+      <form method="post" action="{{ url_for('approve_run', run_id=run.id) }}" class="form" data-working-message="Saving your edits. The next agent is working.">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="form-group">
+          <label class="label" for="edited_json">Agent output (JSON)</label>
+          <p class="hint" id="edited-hint">Change any text, then save. The edited version is checked against the required format and recorded in the audit log.</p>
+          <textarea class="textarea textarea--code" id="edited_json" name="edited_json" rows="18" aria-describedby="edited-hint">{{ current.latest.output | tojson(indent=2) }}</textarea>
+        </div>
+        <button type="submit" class="button button--secondary">Save edits and approve</button>
+        <p class="working" role="status" aria-live="polite"></p>
+      </form>
+    </details>
+
+    <form method="post" action="{{ url_for('reject_run', run_id=run.id) }}" class="form" data-working-message="Sent back with your feedback. The agent is revising its work.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label class="label" for="feedback">Reject and send back with feedback</label>
+        <p class="hint" id="feedback-hint">Tell the agent what to change. It will try again ({{ max_attempts - current.latest.attempt }} attempt(s) left).</p>
+        <textarea class="textarea" id="feedback" name="feedback" rows="4" maxlength="2000" aria-describedby="feedback-hint"></textarea>
+      </div>
+      <button type="submit" class="button button--warning">Reject and send back</button>
+      <p class="working" role="status" aria-live="polite"></p>
+    </form>
+
+    <form method="post" action="{{ url_for('stop_run', run_id=run.id) }}" class="form">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="button button--secondary">Stop this run</button>
+    </form>
+  </section>
+{% elif run.status == 'failed' %}
+  <section class="review" id="review">
+    <h2 class="heading-l">This stage failed</h2>
+    <p>This is usually caused by a missing or wrong API key, a network problem or an unclear brief.</p>
+    <form method="post" action="{{ url_for('retry_run', run_id=run.id) }}" class="form" data-working-message="Retrying. The agent is working.">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="button">Try again</button>
+      <p class="working" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+{% elif run.status == 'completed' %}
+  <section class="panel" id="review">
+    <h2 class="heading-l">Run complete</h2>
+    <p>Every stage was approved by a human.</p>
+    <p><a class="button" href="{{ url_for('export_run', run_id=run.id) }}">Download the pack (Markdown)</a></p>
+  </section>
+{% endif %}
+
+<h2 class="heading-l">Audit log</h2>
+<p class="hint">Every action by an agent, the system or a human is recorded here.</p>
+<table class="table">
+  <caption class="visually-hidden">Audit log for this run</caption>
+  <thead><tr><th scope="col">Time</th><th scope="col">Who</th><th scope="col">Action</th><th scope="col">Detail</th></tr></thead>
+  <tbody>
+    {% for entry in audit %}
+      <tr><td>{{ entry.created_at }}</td><td>{{ entry.actor }}</td><td>{{ entry.action }}</td><td>{{ entry.detail }}</td></tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

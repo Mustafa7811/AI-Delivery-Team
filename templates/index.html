@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}Runs{% endblock %}
+{% block content %}
+<h1 class="heading-xl">AI Delivery Team</h1>
+<p class="lead">
+  A small team of AI agents that works like a delivery team. Each agent does one job,
+  hands its work to the next, and waits for a human to approve it before anything moves on.
+</p>
+
+<h2 class="heading-l">Start a new run</h2>
+<div class="grid">
+  {% for team in teams.values() %}
+    <div class="card card--team">
+      <h3 class="heading-m">{{ team.name }}</h3>
+      <p>{{ team.description }}</p>
+      <p class="hint">{{ team.stages | length }} agents</p>
+      <p class="button-group">
+        <a class="button" href="{{ url_for('new_run', team_id=team.id) }}">Start a {{ team.name | lower }} run</a>
+        {% if team.example_input %}
+          <a class="link" href="{{ url_for('new_run', team_id=team.id, example=1) }}">Try the example<span class="visually-hidden"> for the {{ team.name | lower }}</span></a>
+        {% endif %}
+      </p>
+    </div>
+  {% endfor %}
+</div>
+
+<h2 class="heading-l">Previous runs</h2>
+{% if runs %}
+  <table class="table">
+    <caption class="visually-hidden">Previous runs</caption>
+    <thead>
+      <tr><th scope="col">Title</th><th scope="col">Team</th><th scope="col">Status</th><th scope="col">Started</th></tr>
+    </thead>
+    <tbody>
+      {% for run in runs %}
+        <tr>
+          <td><a href="{{ url_for('view_run', run_id=run.id) }}">{{ run.title }}</a></td>
+          <td>{{ teams[run.team_id].name if run.team_id in teams else run.team_id }}</td>
+          <td><strong class="tag tag--{{ run.status }}">{{ status_labels.get(run.status, run.status) }}</strong></td>
+          <td>{{ run.created_at }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p>No runs yet. Start one above, or try an example.</p>
+{% endif %}
+{% endblock %}

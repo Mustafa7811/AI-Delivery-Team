@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Accessibility statement{% endblock %}
+{% block content %}
+<h1 class="heading-xl">Accessibility statement</h1>
+<p class="lead">This prototype aims to meet the Web Content Accessibility Guidelines (WCAG) 2.2 at level AA.</p>
+
+<h2 class="heading-m">What has been done</h2>
+<ul class="list">
+  <li>Pages use headings in a logical order, labelled form fields and descriptive page titles.</li>
+  <li>Everything can be used with a keyboard, focus is clearly visible, and there is a skip link.</li>
+  <li>Errors are shown in an error summary and the page title starts with "Error:".</li>
+  <li>Status is always shown in text, not only by colour.</li>
+  <li>Text colours meet a contrast ratio of at least 4.5:1, and pages reflow at 320 pixels wide.</li>
+  <li>Messages that appear while an agent is working are announced to screen readers.</li>
+</ul>
+
+<h2 class="heading-m">Known issues</h2>
+<ul class="list">
+  <li>Diagrams drawn by the agents are images. The diagram code is available as text under each diagram, but a plain-English text alternative is not yet generated.</li>
+  <li>Editing agent output requires editing JSON, which is hard for many users. A form-based editor would be better.</li>
+  <li>The prototype has been checked with automated tools and keyboard testing, but not yet with disabled users.</li>
+</ul>
+
+<p>This statement was prepared for a prototype and would need a full audit before any real use.</p>
+{% endblock %}

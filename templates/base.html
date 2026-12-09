@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}AI Delivery Team{% endblock %} - AI Delivery Team</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="header">
+    <div class="width-container header__inner">
+      <a href="{{ url_for('index') }}" class="header__name">AI Delivery Team</a>
+      <nav aria-label="Main">
+        <ul class="header__nav">
+          <li><a href="{{ url_for('index') }}">Runs</a></li>
+          <li><a href="{{ url_for('teams_page') }}">Teams and agents</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <div class="width-container">
+    <p class="phase-banner">
+      <strong class="tag tag--blue">Prototype</strong>
+      This is a portfolio project, not a government service.
+      {% if mock_mode %}
+        <strong>Mock mode:</strong> agents replay pre-written example answers and no AI is called.
+      {% else %}
+        Agents use the Claude API ({{ model_name }}).
+      {% endif %}
+    </p>
+
+    <main id="main-content" class="main" tabindex="-1">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <div class="error-summary" role="alert" aria-labelledby="flash-title" tabindex="-1" data-focus>
+            <h2 class="error-summary__title" id="flash-title">There is a problem</h2>
+            <ul>{% for category, message in messages %}<li>{{ message }}</li>{% endfor %}</ul>
+          </div>
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+
+  <footer class="footer">
+    <div class="width-container">
+      <ul class="footer__links">
+        <li><a href="{{ url_for('accessibility') }}">Accessibility statement</a></li>
+        <li><a href="{{ url_for('teams_page') }}">How the agents work</a></li>
+      </ul>
+      <p>Built with Python, Flask and the Claude API. Every stage is approved by a human.</p>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js"></script>
+  <script src="{{ url_for('static', filename='app.js') }}"></script>
+</body>
+</html>

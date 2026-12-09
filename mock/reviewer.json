@@ -1,0 +1,27 @@
+{
+  "note": "Pre-written example used in mock mode only.",
+  "turns": [
+    {"tool": "lookup_service_standard", "input": {"point_numbers": [1, 3, 5, 9, 10]}},
+    {"tool": "get_accessibility_checklist", "input": {}},
+    {"submit": {
+      "overall_rating": "amber",
+      "summary": "A clear and well-scoped start. The stories cover the main online journey and the tests include accessibility and negative cases. The main gaps are the phone route, how success will be measured and the privacy of report data.",
+      "findings": [
+        {"service_standard_point": 1, "rating": "green", "finding": "User needs are written from the resident's point of view and include users of assistive technology.", "recommendation": "Validate the needs with at least 5 residents, including 2 who use assistive technology, before alpha."},
+        {"service_standard_point": 3, "rating": "red", "finding": "There is no story for residents who phone the contact centre, even though the brief says some will.", "recommendation": "Add a story for contact centre staff logging a report on a resident's behalf, using the same back-office system."},
+        {"service_standard_point": 5, "rating": "amber", "finding": "Accessibility tests cover keyboard use and screen readers, but not zoom, reflow or target size.", "recommendation": "Add tests for 400% zoom, 320 pixel width and 24 by 24 pixel targets."},
+        {"service_standard_point": 9, "rating": "amber", "finding": "Reports include addresses and optional email addresses, but there is no story or test covering how long this data is kept.", "recommendation": "Agree a retention period with the data protection officer and add a story and test for deleting old reports."},
+        {"service_standard_point": 10, "rating": "amber", "finding": "The council wants fewer phone calls, but no measure of success is defined.", "recommendation": "Define measures such as online completion rate, phone call volume and repeat reports per street."}
+      ],
+      "accessibility_risks": [
+        {"checklist_id": "A11Y-08", "risk": "The address list may be hard to use when zoomed to 400% if many addresses share a postcode."},
+        {"checklist_id": "A11Y-07", "risk": "The dashboard highlights streets with colour. TC-10 checks that text is also used, which should be kept as a rule."}
+      ],
+      "questions_for_team": [
+        "How will contact centre staff log reports, and will they use this service?",
+        "What is the agreed retention period for report data?",
+        "How will you know the service has reduced phone calls?"
+      ]
+    }}
+  ]
+}
