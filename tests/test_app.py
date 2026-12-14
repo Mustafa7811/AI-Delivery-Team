@@ -56,6 +56,17 @@ def test_full_run_through_the_web_pages(client):
     assert "## Audit log" in export.get_data(as_text=True)
 
 
+def test_stopped_run_shows_stopped_in_the_progress_list(client):
+    token = csrf_from(client.get("/new/defect_triage?example=1"))
+    run_url = client.post("/runs", data={
+        "csrf_token": token, "team_id": "defect_triage", "title": "Bug triage", "brief": "1. Typo on start page",
+    }).headers["Location"]
+    client.post(f"{run_url}/stop", data={"csrf_token": token})
+    page = client.get(run_url).get_data(as_text=True)
+    assert "Waiting for your review" not in page
+    assert '<span class="steps__status">Stopped</span>' in page
+
+
 def test_agent_output_is_html_escaped(client):
     token = csrf_from(client.get("/new/discovery"))
     response = client.post("/runs", data={

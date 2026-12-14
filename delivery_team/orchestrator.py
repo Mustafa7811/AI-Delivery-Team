@@ -228,8 +228,18 @@ def retry(run_id):
 
 
 def stop(run_id):
+    """Stop a run and close any stage still waiting for review.
+
+    Without closing the stage, the progress list kept saying "Waiting for your
+    review" on a run that can no longer be reviewed, which misleads the user.
+    """
     run = get_run(run_id)
     if run["status"] in ("completed", "stopped"):
         raise WorkflowError("This run has already finished.")
+    db.execute(
+        "UPDATE stage_outputs SET status = 'stopped', decided_at = ? "
+        "WHERE run_id = ? AND status = 'awaiting_review'",
+        (db.now(), run_id),
+    )
     set_run(run_id, status="stopped")
     audit(run_id, "human", "Stopped run", "")

@@ -27,7 +27,7 @@ CREATE TABLE IF NOT EXISTS stage_outputs (
     stage_index INTEGER NOT NULL,
     agent_id TEXT NOT NULL,
     attempt INTEGER NOT NULL,
-    status TEXT NOT NULL,            -- awaiting_review, approved, rejected, failed
+    status TEXT NOT NULL,            -- awaiting_review, approved, rejected, failed, stopped
     output TEXT,
     quality TEXT NOT NULL DEFAULT '[]',
     tool_calls TEXT NOT NULL DEFAULT '[]',

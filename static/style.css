@@ -175,6 +175,7 @@ code { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 0.95em;
 .steps__item--approved { border-left-color: var(--green); }
 .steps__item--awaiting_review { border-left-color: #f47738; }
 .steps__item--failed { border-left-color: var(--red); }
+.steps__item--stopped { border-left-color: #505a5f; }
 .steps__item--current { background: var(--light-grey); }
 .steps__name { font-weight: 700; }
 .steps__status { color: var(--secondary-text); }

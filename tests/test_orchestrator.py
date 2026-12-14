@@ -34,6 +34,17 @@ def test_next_agent_receives_only_approved_work():
     assert all(q["passed"] for q in tester_output["quality"])
 
 
+def test_stopping_a_run_closes_the_stage_waiting_for_review():
+    run_id = start()
+    orchestrator.approve(run_id)  # stage 1 approved, stage 2 now waiting
+    orchestrator.stop(run_id)
+    assert orchestrator.get_run(run_id)["status"] == "stopped"
+    assert [o["status"] for o in orchestrator.stage_outputs(run_id)] == ["approved", "stopped"]
+    assert orchestrator.current_output(run_id)["status"] != "awaiting_review"
+    with pytest.raises(WorkflowError):
+        orchestrator.approve(run_id)  # a stopped stage can no longer be approved
+
+
 def test_rejection_sends_work_back_with_feedback():
     run_id = start()
     orchestrator.reject(run_id, "Add a story for residents who phone the council.")
