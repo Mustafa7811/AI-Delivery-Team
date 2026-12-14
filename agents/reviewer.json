@@ -6,7 +6,7 @@
     "lookup_service_standard",
     "get_accessibility_checklist"
   ],
-  "max_tokens": 4000,
+  "max_tokens": 8000,
   "quality_checks": [
     "valid_checklist_ids",
     "rating_matches_findings"

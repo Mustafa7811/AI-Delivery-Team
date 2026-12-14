@@ -3,7 +3,7 @@
   "name": "Defect Triage agent",
   "role_summary": "Reads raw bug reports, removes duplicates and assigns severity and priority with reasons.",
   "tools": [],
-  "max_tokens": 3000,
+  "max_tokens": 8000,
   "quality_checks": [
     "unique_defect_ids"
   ],

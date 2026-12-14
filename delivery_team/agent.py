@@ -78,19 +78,49 @@ def _block_to_dict(block):
     return None
 
 
+def cut_off_message(max_tokens):
+    """Explain a max_tokens cut-off to the agent.
+
+    A cut-off is not a format mistake: telling the agent to "fix the format"
+    makes it resend the same long output, which is cut off again every turn.
+    """
+    return (
+        f"Your reply was cut off because it reached the length limit of {max_tokens} tokens, "
+        "so nothing you sent in that reply was received. Call submit_work again with a "
+        "shorter output: fewer items, shorter wording, no repetition."
+    )
+
+
+def _cut_off_reply(tool_uses, max_tokens):
+    """Build the reply to a cut-off turn without running any of its tools.
+
+    The last tool call may be incomplete, so none of them are run. The API
+    still needs a tool_result for every tool_use block it sent.
+    """
+    message = cut_off_message(max_tokens)
+    if not tool_uses:
+        return message
+    return [
+        {"type": "tool_result", "tool_use_id": use["id"], "content": message, "is_error": True}
+        for use in tool_uses
+    ]
+
+
 def run_agent(agent, brief, previous=None, feedback=None, previous_attempt=None, client=None):
     client = client or llm.get_client(agent["id"])
     allowed = agent.get("tools", [])
+    max_tokens = agent.get("max_tokens", 8000)
     tool_list = tools.definitions_for(allowed) + [submit_tool(agent)]
     messages = [
         {"role": "user", "content": build_user_message(brief, previous or [], feedback, previous_attempt)}
     ]
     result = AgentResult(output={})
+    last_errors = []
 
     for turn in range(1, MAX_TURNS + 1):
         response = client.messages.create(
             model=llm.model_name(),
-            max_tokens=agent.get("max_tokens", 4000),
+            max_tokens=max_tokens,
             system=agent["system_prompt"] + COMMON_RULES,
             tools=tool_list,
             messages=messages,
@@ -107,7 +137,13 @@ def run_agent(agent, brief, previous=None, feedback=None, previous_attempt=None,
         messages.append({"role": "assistant", "content": blocks})
         tool_uses = [b for b in blocks if b["type"] == "tool_use"]
 
+        if getattr(response, "stop_reason", None) == "max_tokens":
+            last_errors = [f"The output was cut off at the length limit ({max_tokens} tokens)."]
+            messages.append({"role": "user", "content": _cut_off_reply(tool_uses, max_tokens)})
+            continue
+
         if not tool_uses:
+            last_errors = ["The agent replied in plain text instead of calling submit_work."]
             messages.append(
                 {"role": "user", "content": "Please call the submit_work tool with your complete output."}
             )
@@ -118,6 +154,7 @@ def run_agent(agent, brief, previous=None, feedback=None, previous_attempt=None,
             if use["name"] == "submit_work":
                 errors = validate(use["input"], agent["output_schema"])
                 if errors:
+                    last_errors = errors
                     content, is_error = (
                         "Your output did not match the required format. Fix these problems "
                         "and call submit_work again:\n- " + "\n- ".join(errors[:15]),
@@ -137,7 +174,21 @@ def run_agent(agent, brief, previous=None, feedback=None, previous_attempt=None,
             return result
         messages.append({"role": "user", "content": tool_results})
 
-    raise AgentError(
-        f"{agent['name']} did not submit valid work within {MAX_TURNS} turns. "
-        "Try again, or simplify the brief."
-    )
+    raise AgentError(failure_message(agent, last_errors))
+
+
+def failure_message(agent, last_errors):
+    """Say why the agent failed, so the person on the page can act on it.
+
+    A bare "did not submit valid work" hides whether the output was too long,
+    badly formed or never sent, which each need a different fix.
+    """
+    message = f"{agent['name']} did not submit valid work within {MAX_TURNS} turns."
+    if last_errors:
+        shown = last_errors[:5]
+        more = len(last_errors) - len(shown)
+        message += " Last problem: " + "; ".join(shown)
+        if more:
+            message += f" (and {more} more)"
+        message += "."
+    return message + " Try again, or simplify the brief."

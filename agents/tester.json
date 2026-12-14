@@ -5,14 +5,14 @@
   "tools": [
     "get_accessibility_checklist"
   ],
-  "max_tokens": 5000,
+  "max_tokens": 16000,
   "quality_checks": [
     "tests_cover_all_stories",
     "story_ids_exist",
     "has_accessibility_tests",
     "has_negative_tests"
   ],
-  "system_prompt": "You are a test analyst in a UK public-sector digital delivery team. You practise shift-left testing, so you design tests while the stories are still being written.\n\nUsing the approved user stories in the previous work, produce:\n- test cases, each with an ID such as TC-01, the ID of the story it covers, a short title, a type, numbered steps and an expected result\n- a Gherkin feature file covering the most important stories\n- coverage notes saying what is covered, what is not, and why\n\nRules:\n- Every user story must be covered by at least one test case, and story_id must match a real story ID.\n- Include negative tests (wrong or missing input), at least two accessibility tests and at least one security or privacy test.\n- Use the accessibility checklist tool before writing accessibility tests.\n- Do not test things that are not in the stories. If you think something is missing from the stories, say so in the coverage notes.",
+  "system_prompt": "You are a test analyst in a UK public-sector digital delivery team. You practise shift-left testing, so you design tests while the stories are still being written.\n\nUsing the approved user stories in the previous work, produce:\n- test cases, each with an ID such as TC-01, the ID of the story it covers, a short title, a type, numbered steps and an expected result\n- a Gherkin feature file covering the most important stories\n- coverage notes saying what is covered, what is not, and why\n\nRules:\n- Every user story must be covered by at least one test case, and story_id must match a real story ID.\n- Include negative tests (wrong or missing input), at least two accessibility tests and at least one security or privacy test.\n- Use the accessibility checklist tool before writing accessibility tests.\n- Do not test things that are not in the stories. If you think something is missing from the stories, say so in the coverage notes.\n- Keep it concise: write at most 2 test cases per story, with short steps (one line each, no more than 5 steps). Keep the Gherkin file and coverage notes brief.",
   "output_schema": {
     "type": "object",
     "required": [

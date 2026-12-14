@@ -60,6 +60,69 @@ def test_agent_that_never_submits_raises_an_error():
         run_agent(get_agent("defect_triage"), "bug reports", client=client)
 
 
+def test_cut_off_output_asks_for_a_shorter_answer():
+    truncated = {"summary": "One defect found"}  # what a cut-off submit_work looks like
+    client = ScriptedClient([
+        ([tool_use("submit_work", truncated, "a")], "max_tokens"),
+        [tool_use("submit_work", GOOD_TRIAGE, "b")],
+    ])
+    result = run_agent(get_agent("defect_triage"), "bug reports", client=client)
+    assert result.output == GOOD_TRIAGE
+    reply = client.calls[1]["messages"][-1]["content"][0]
+    assert reply["tool_use_id"] == "a"
+    assert reply["is_error"] is True
+    assert "cut off" in reply["content"]
+    assert "shorter" in reply["content"]
+    assert "did not match the required format" not in reply["content"]
+
+
+def test_cut_off_output_is_never_accepted_even_if_valid():
+    # Valid by chance is still unreliable: the agent did not finish its reply.
+    client = ScriptedClient([
+        ([tool_use("submit_work", GOOD_TRIAGE, "a")], "max_tokens"),
+        [tool_use("submit_work", GOOD_TRIAGE, "b")],
+    ])
+    result = run_agent(get_agent("defect_triage"), "bug reports", client=client)
+    assert result.turns == 2
+
+
+def test_cut_off_tool_calls_are_not_run():
+    client = ScriptedClient([
+        ([tool_use("get_accessibility_checklist", {}, "a")], "max_tokens"),
+        [tool_use("submit_work", GOOD_TRIAGE, "b")],
+    ])
+    result = run_agent(get_agent("defect_triage"), "bug reports", client=client)
+    assert result.tool_calls == []
+
+
+def test_cut_off_plain_text_gets_a_cut_off_message():
+    client = ScriptedClient([([text("A very long answer...")], "max_tokens"), [tool_use("submit_work", GOOD_TRIAGE)]])
+    run_agent(get_agent("defect_triage"), "bug reports", client=client)
+    assert "cut off" in client.calls[1]["messages"][-1]["content"]
+
+
+def test_repeated_cut_off_explains_the_failure():
+    client = ScriptedClient([([tool_use("submit_work", {}, f"t{i}")], "max_tokens") for i in range(10)])
+    with pytest.raises(AgentError) as error:
+        run_agent(get_agent("defect_triage"), "bug reports", client=client)
+    assert "cut off at the length limit" in str(error.value)
+    assert str(get_agent("defect_triage")["max_tokens"]) in str(error.value)
+
+
+def test_repeated_invalid_output_shows_the_validation_errors():
+    client = ScriptedClient([[tool_use("submit_work", {"summary": "x"}, f"t{i}")] for i in range(10)])
+    with pytest.raises(AgentError) as error:
+        run_agent(get_agent("defect_triage"), "bug reports", client=client)
+    assert "Last problem:" in str(error.value)
+    assert "defects" in str(error.value)
+
+
+def test_max_tokens_comes_from_the_agent_config():
+    client = ScriptedClient([[tool_use("submit_work", GOOD_TRIAGE)]])
+    run_agent(get_agent("defect_triage"), "bug reports", client=client)
+    assert client.calls[0]["max_tokens"] == get_agent("defect_triage")["max_tokens"]
+
+
 def test_only_allowed_tools_are_offered():
     client = ScriptedClient([[tool_use("submit_work", GOOD_TRIAGE)]])
     run_agent(get_agent("defect_triage"), "bug reports", client=client)

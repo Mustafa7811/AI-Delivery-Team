@@ -42,7 +42,11 @@ def csrf_from(response):
 
 
 class ScriptedClient:
-    """A fake Anthropic client that returns a fixed list of responses in order."""
+    """A fake Anthropic client that returns a fixed list of responses in order.
+
+    Each response is a list of blocks, or a (blocks, stop_reason) pair when a
+    test needs a stop reason other than "tool_use", such as "max_tokens".
+    """
 
     def __init__(self, responses):
         self.responses = list(responses)
@@ -51,9 +55,11 @@ class ScriptedClient:
 
     def _create(self, **kwargs):
         self.calls.append(copy.deepcopy(kwargs))
-        blocks = self.responses.pop(0)
+        blocks, stop_reason = self.responses.pop(0), "tool_use"
+        if isinstance(blocks, tuple):
+            blocks, stop_reason = blocks
         return SimpleNamespace(
-            content=blocks, stop_reason="tool_use", usage=SimpleNamespace(input_tokens=10, output_tokens=5)
+            content=blocks, stop_reason=stop_reason, usage=SimpleNamespace(input_tokens=10, output_tokens=5)
         )
 
 
