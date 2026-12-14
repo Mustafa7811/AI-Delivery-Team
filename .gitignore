@@ -14,6 +14,7 @@ __pycache__/
 
 # Mock evaluation runs (real results are kept as evidence)
 evals/results/*-mock.md
+evals/results/*-mock.json
 
 # OS
 .DS_Store
